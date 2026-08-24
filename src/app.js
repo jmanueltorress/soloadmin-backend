@@ -7,10 +7,13 @@ import distribuidoresRoutes from './routes/distribuidores.routes.js'
 import productosRoutes from './routes/productos.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import listasMaterialesRoutes from './routes/listasMateriales.routes.js'
+import rendersRoutes from './routes/renders.routes.js'
+import proveedoresRoutes from './routes/proveedores.routes.js'
 const app = express()
 
 app.use(cors())
 app.use(express.json())
+app.use('/uploads', express.static('uploads'))
 
 // ============================================
 // API
@@ -58,9 +61,49 @@ app.use('/api/distribuidores', distribuidoresRoutes)
 app.use('/api/productos', productosRoutes)
 
 // ============================================
+// PROVEEDORES
+// ============================================
+
+app.use('/api/proveedores', proveedoresRoutes)
+
+// ============================================
 // LISTAS DE MATERIALES
 // ============================================
 
 app.use('/api/listas-materiales', listasMaterialesRoutes)
+
+// ============================================
+// RENDERS PORTAL
+// ============================================
+
+app.use('/api/renders', rendersRoutes)
+
+// ============================================
+// ERRORES DE CARGA DE ARCHIVOS
+// ============================================
+
+app.use((error, req, res, next) => {
+  if (error?.name === 'MulterError') {
+    return res.status(400).json({
+      success: false,
+      message:
+        error.code === 'LIMIT_FILE_SIZE'
+          ? 'Cada fotografía debe pesar máximo 10 MB.'
+          : 'No se pudieron cargar las fotografías.',
+    })
+  }
+
+  if (
+    error?.message ===
+    'Solo se permiten fotografías JPG o PNG.'
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    })
+  }
+
+  return next(error)
+})
 
 export default app

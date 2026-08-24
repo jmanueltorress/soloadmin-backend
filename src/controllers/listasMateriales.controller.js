@@ -433,7 +433,7 @@ export const actualizarListaMateriales = async (req, res) => {
     await connection.beginTransaction()
 
     const [existentes] = await connection.query(`
-      SELECT id, producto_id
+      SELECT id, producto_id, bloqueada
       FROM listas_materiales
       WHERE id = ?
       LIMIT 1
@@ -454,6 +454,15 @@ export const actualizarListaMateriales = async (req, res) => {
         success: false,
         message:
           'El producto terminado de una lista existente no puede cambiarse.',
+      })
+    }
+
+    if (Number(existentes[0].bloqueada) === 1) {
+      await connection.rollback()
+      return res.status(409).json({
+        success: false,
+        message:
+          'Esta versión ya fue utilizada por Producción. Crea una nueva versión para modificar sus materiales.',
       })
     }
 

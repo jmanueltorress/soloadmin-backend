@@ -12,7 +12,14 @@ export const obtenerCompras = async (req, res) => {
         oc.id,
         oc.folio,
         oc.proveedor_id,
-        p.nombre AS proveedor,
+        COALESCE(
+          NULLIF(TRIM(p.empresa), ''),
+          NULLIF(TRIM(p.razon_social), ''),
+          NULLIF(
+            TRIM(CONCAT_WS(' ', p.nombre, p.apellido)),
+            ''
+          )
+        ) AS proveedor,
         oc.usuario_id,
         oc.fecha_orden,
         oc.fecha_entrega_estimada,
@@ -61,7 +68,14 @@ export const obtenerHistorialCompras = async (req, res) => {
         oc.id,
         oc.folio,
         oc.proveedor_id,
-        p.nombre AS proveedor,
+        COALESCE(
+          NULLIF(TRIM(p.empresa), ''),
+          NULLIF(TRIM(p.razon_social), ''),
+          NULLIF(
+            TRIM(CONCAT_WS(' ', p.nombre, p.apellido)),
+            ''
+          )
+        ) AS proveedor,
         oc.usuario_id,
         oc.fecha_orden,
         oc.fecha_entrega_estimada,
@@ -110,7 +124,14 @@ export const obtenerCompra = async (req, res) => {
   oc.id,
   oc.folio,
   oc.proveedor_id,
-  p.nombre AS proveedor,
+  COALESCE(
+    NULLIF(TRIM(p.empresa), ''),
+    NULLIF(TRIM(p.razon_social), ''),
+    NULLIF(
+      TRIM(CONCAT_WS(' ', p.nombre, p.apellido)),
+      ''
+    )
+  ) AS proveedor,
 
   oc.usuario_id,
   CONCAT_WS(
@@ -1270,9 +1291,31 @@ export const obtenerProveedores = async (req, res) => {
     const [rows] = await pool.query(`
       SELECT
         id,
-        nombre
+        tipo_persona,
+        nombre AS nombre_fiscal,
+        apellido,
+        empresa,
+        razon_social,
+        rfc,
+        COALESCE(
+          NULLIF(TRIM(empresa), ''),
+          NULLIF(TRIM(razon_social), ''),
+          NULLIF(
+            TRIM(CONCAT_WS(' ', nombre, apellido)),
+            ''
+          )
+        ) AS nombre,
+        COALESCE(
+          NULLIF(TRIM(empresa), ''),
+          NULLIF(TRIM(razon_social), ''),
+          NULLIF(
+            TRIM(CONCAT_WS(' ', nombre, apellido)),
+            ''
+          )
+        ) AS nombre_mostrado
       FROM proveedores
-      ORDER BY nombre ASC
+      WHERE activo = 1
+      ORDER BY nombre_mostrado ASC
     `)
 
 

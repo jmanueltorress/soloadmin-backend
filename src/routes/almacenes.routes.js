@@ -10,9 +10,16 @@ import {
   crearUbicacion,
   actualizarUbicacion,
   eliminarUbicacion,
+  obtenerDistribuidoresAlmacen,
 } from '../controllers/almacenes.controller.js'
 
+import { autenticar } from '../middleware/autenticar.js'
+import { autorizar } from '../middleware/autorizar.js'
+import { soloAdministrador } from '../middleware/soloAdministrador.js'
+
 const router = express.Router()
+
+router.use(autenticar)
 
 // ============================================
 // ALMACENES
@@ -21,13 +28,21 @@ const router = express.Router()
 // Obtener todos los almacenes
 router.get(
   '/',
+  autorizar('almacenes.ver'),
   obtenerAlmacenes
 )
 
 // Crear almacén
 router.post(
   '/',
+  autorizar('almacenes.crear'),
   crearAlmacen
+)
+
+router.get(
+  '/catalogos/distribuidores',
+  autorizar('almacenes.ver'),
+  obtenerDistribuidoresAlmacen
 )
 
 // ============================================
@@ -38,6 +53,7 @@ router.post(
 // GET /api/almacenes/:id/ubicaciones
 router.get(
   '/:id/ubicaciones',
+  autorizar('ubicaciones.ver'),
   obtenerUbicaciones
 )
 
@@ -45,6 +61,7 @@ router.get(
 // POST /api/almacenes/:id/ubicaciones
 router.post(
   '/:id/ubicaciones',
+  autorizar('ubicaciones.crear'),
   crearUbicacion
 )
 
@@ -56,6 +73,7 @@ router.post(
 // PUT /api/almacenes/ubicaciones/:id
 router.put(
   '/ubicaciones/:id',
+  autorizar('ubicaciones.editar'),
   actualizarUbicacion
 )
 
@@ -63,6 +81,7 @@ router.put(
 // DELETE /api/almacenes/ubicaciones/:id
 router.delete(
   '/ubicaciones/:id',
+  soloAdministrador,
   eliminarUbicacion
 )
 
@@ -74,6 +93,7 @@ router.delete(
 // GET /api/almacenes/:id
 router.get(
   '/:id',
+  autorizar('almacenes.ver'),
   obtenerAlmacen
 )
 
@@ -81,6 +101,7 @@ router.get(
 // PUT /api/almacenes/:id
 router.put(
   '/:id',
+  autorizar('almacenes.editar'),
   actualizarAlmacen
 )
 
@@ -88,6 +109,7 @@ router.put(
 // DELETE /api/almacenes/:id
 router.delete(
   '/:id',
+  soloAdministrador,
   eliminarAlmacen
 )
 

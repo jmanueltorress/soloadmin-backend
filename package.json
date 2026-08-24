@@ -4,11 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js",
-  "migrate:passwords": "node src/scripts/migrar-passwords.js",
-  "reset:admin": "node src/scripts/restablecer-admin.js"
-},
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "migrate:passwords": "node src/scripts/migrar-passwords.js",
+    "reset:admin": "node src/scripts/restablecer-admin.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -17,11 +17,13 @@
     "nodemon": "^3.1.14"
   },
   "dependencies": {
+    "@fal-ai/client": "^1.10.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.2.0",
     "mysql2": "^3.23.3"
   }
 }

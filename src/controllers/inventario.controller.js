@@ -152,13 +152,21 @@ export const obtenerUbicacionesInventario = async (
         a.id AS almacen_id,
         a.codigo AS almacen_codigo,
         a.nombre AS almacen,
-        CONCAT(a.nombre, ' - ', u.nombre) AS nombre_completo
+        a.es_sistema,
+        CASE
+          WHEN a.es_sistema = 1
+            THEN 'Sin almacén / Pendiente de asignación'
+          ELSE CONCAT(a.nombre, ' - ', u.nombre)
+        END AS nombre_completo
       FROM ubicaciones_almacen u
       INNER JOIN almacenes a
         ON a.id = u.almacen_id
       WHERE u.activo = 1
+        AND u.eliminado = 0
+        AND a.eliminado = 0
         AND a.activo = 1
       ORDER BY
+        a.es_sistema DESC,
         a.nombre ASC,
         u.nombre ASC
     `)
@@ -263,6 +271,8 @@ export const obtenerMovimientosInventario = async (
         mi.orden_fabricacion_id,
         mi.orden_compra_id,
         oc.folio AS orden_compra_folio,
+        mi.transferencia_id,
+        ti.folio AS transferencia_folio,
         mi.ubicacion_id,
         ua.almacen_id,
         a.nombre AS almacen,
@@ -279,6 +289,8 @@ export const obtenerMovimientosInventario = async (
         ON u.id = mi.usuario_id
       LEFT JOIN ordenes_compra oc
         ON oc.id = mi.orden_compra_id
+      LEFT JOIN transferencias_inventario ti
+        ON ti.id = mi.transferencia_id
       LEFT JOIN ubicaciones_almacen ua
         ON ua.id = mi.ubicacion_id
       LEFT JOIN almacenes a

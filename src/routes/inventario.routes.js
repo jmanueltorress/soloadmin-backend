@@ -8,6 +8,12 @@ import {
 } from '../controllers/inventario.controller.js'
 
 import {
+  obtenerTransferenciasInventario,
+  obtenerTransferenciaInventario,
+  crearTransferenciaInventario,
+} from '../controllers/transferenciasInventario.controller.js'
+
+import {
   autenticar,
 } from '../middleware/autenticar.js'
 
@@ -25,6 +31,24 @@ router.get(
   '/ubicaciones',
   autorizar('inventario.ver'),
   obtenerUbicacionesInventario
+)
+
+router.get(
+  '/transferencias',
+  autorizar('inventario.movimientos.ver'),
+  obtenerTransferenciasInventario
+)
+
+router.get(
+  '/transferencias/:id',
+  autorizar('inventario.movimientos.ver'),
+  obtenerTransferenciaInventario
+)
+
+router.post(
+  '/transferencias',
+  autorizar('inventario.transferir'),
+  crearTransferenciaInventario
 )
 
 // Consultar la trazabilidad de entradas, salidas y ajustes.

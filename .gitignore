@@ -94,6 +94,7 @@ backups/
 *.sln
 *.sw?
 
+  /uploads/renders/
 
 # ==========================================
 # SISTEMA OPERATIVO
